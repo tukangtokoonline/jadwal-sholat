@@ -1,0 +1,3207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#065f46" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Jadwal Sholat" />
+  <meta name="description" content="Web App Jadwal Sholat 7 Hari Penuh (Online & Offline Hybrid) dengan 4 Metode Hisab, Fullscreen, dan Kunci Perangkat." />
+  <title>Jadwal Sholat 7 Hari — Online &amp; Offline</title>
+
+  <!-- PWA Manifest & Ikon Masjid (Unsplash) -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="https://images.unsplash.com/photo-1564769625905-50e93615e769?w=512&h=512&fit=crop&fm=png&q=80" />
+  <link rel="apple-touch-icon" href="https://images.unsplash.com/photo-1564769625905-50e93615e769?w=512&h=512&fit=crop&fm=png&q=80" />
+
+  <!-- Google Font Inter (otomatis fallback ke system font saat offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & TEMA (LIGHT MODE & DARK MODE)
+       ===================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #f1f5f9;
+      --border-color: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --emerald-50: #ecfdf5;
+      --emerald-100: #d1fae5;
+      --emerald-500: #10b981;
+      --emerald-600: #059669;
+      --emerald-700: #047857;
+      --emerald-800: #065f46;
+      --emerald-900: #064e3b;
+
+      --amber-50: #fffbeb;
+      --amber-100: #fef3c7;
+      --amber-500: #f59e0b;
+      --amber-600: #d97706;
+      --amber-700: #b45309;
+
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #dc2626;
+
+      --today-row-bg: #ecfdf5;
+      --today-row-sticky: #e6faef;
+      --next-cell-bg: #fef3c7;
+      --next-cell-text: #92400e;
+      --next-cell-border: #f59e0b;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 14px 32px rgba(15, 23, 42, 0.16);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html.dark {
+      --bg-page: #0b1120;
+      --bg-card: #131c31;
+      --bg-subtle: #1a253d;
+      --bg-hover: #1e2b45;
+      --border-color: #263450;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --emerald-50: #063729;
+      --emerald-100: #064e3b;
+      --emerald-500: #10b981;
+      --emerald-600: #10b981;
+      --emerald-700: #059669;
+
+      --amber-50: #3b2a08;
+      --amber-100: #4d350a;
+      --amber-500: #fbbf24;
+      --amber-600: #f59e0b;
+      --amber-700: #fde68a;
+
+      --danger-bg: #3b1319;
+      --danger-border: #7f1d1d;
+      --danger-text: #f87171;
+
+      --today-row-bg: #0c2f26;
+      --today-row-sticky: #0d362c;
+      --next-cell-bg: #422e08;
+      --next-cell-text: #fde68a;
+      --next-cell-border: #f59e0b;
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.42);
+      --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.6);
+    }
+
+    /* =====================================================================
+       RESET & BASE
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       LAYOUT UTAMA
+       ===================================================================== */
+    .container {
+      width: 100%;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 14px 14px 44px;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--emerald-700), var(--emerald-900));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fde68a;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-subtitle {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    /* Status Badge (Online Sync / Offline Engine / Syncing) */
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .sync-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .sync-badge.online {
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+      border-color: var(--emerald-100);
+    }
+    html.dark .sync-badge.online {
+      color: #6ee7b7;
+      border-color: #065f46;
+    }
+    .sync-badge.online .dot {
+      background: #10b981;
+    }
+
+    .sync-badge.offline {
+      background: var(--amber-50);
+      color: var(--amber-700);
+      border-color: var(--amber-100);
+    }
+    html.dark .sync-badge.offline {
+      color: #fde68a;
+      border-color: #78350f;
+    }
+    .sync-badge.offline .dot {
+      background: #f59e0b;
+    }
+
+    .sync-badge.syncing {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border-color: var(--border-color);
+    }
+    .sync-badge.syncing .dot {
+      background: #38bdf8;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--emerald-500);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn.is-active {
+      background: var(--emerald-50);
+      border-color: var(--emerald-500);
+      color: var(--emerald-700);
+    }
+
+    html.dark .icon-btn.is-active {
+      color: #6ee7b7;
+    }
+
+    .status-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 2px solid var(--bg-card);
+    }
+
+    .status-dot.locked { background-color: #10b981; }
+    .status-dot.unlocked { background-color: #f59e0b; }
+    .status-dot.active-tune { background-color: #3b82f6; }
+
+    /* =====================================================================
+       SELECTOR METODE HISAB
+       ===================================================================== */
+    .method-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .method-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .method-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--emerald-700);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    html.dark .method-label {
+      color: #6ee7b7;
+    }
+
+    .method-pills {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .method-pills {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .method-pill-btn {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .method-pill-btn span.sub {
+      font-size: 0.67rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .method-pill-btn:hover {
+      border-color: var(--emerald-500);
+      background: var(--bg-hover);
+    }
+
+    .method-pill-btn.active {
+      background: var(--emerald-700);
+      border-color: var(--emerald-700);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(4, 120, 87, 0.28);
+    }
+
+    .method-pill-btn.active span.sub {
+      color: #fde68a;
+    }
+
+    .method-params-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .method-params-bar strong {
+      color: var(--text-primary);
+    }
+
+    /* =====================================================================
+       HERO CARD (SHOLAT BERIKUTNYA, COUNTDOWN & PROGRES BAR)
+       ===================================================================== */
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, #065f46 0%, #047857 52%, #064e3b 100%);
+      color: #ffffff;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero-pattern {
+      position: absolute;
+      right: -24px;
+      top: -24px;
+      width: 180px;
+      height: 180px;
+      opacity: 0.09;
+      pointer-events: none;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .date-masehi {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #ecfdf5;
+    }
+
+    .date-hijri {
+      font-size: 0.8rem;
+      color: #fde68a;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .live-clock {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 700;
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .hero-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+      margin-bottom: 14px;
+    }
+
+    .next-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #a7f3d0;
+      font-weight: 600;
+    }
+
+    .next-prayer-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .next-prayer-name {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .next-prayer-time {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    .countdown-box {
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 8px 14px;
+      text-align: right;
+      min-width: 148px;
+    }
+
+    .countdown-label {
+      font-size: 0.67rem;
+      color: #a7f3d0;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .countdown-value {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+    }
+
+    .progress-section {
+      position: relative;
+      z-index: 1;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: #d1fae5;
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #34d399, #fde68a);
+      transition: width 0.5s ease;
+    }
+
+    /* =====================================================================
+       PANEL KONTROL (PENCARIAN KOTA, PILIH KOTA, GPS, MINGGU)
+       ===================================================================== */
+    .controls-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .search-row {
+      position: relative;
+    }
+
+    .search-input-wrap {
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-input {
+      flex: 1;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+    }
+
+    .search-input:focus {
+      outline: 2px solid var(--emerald-500);
+      outline-offset: 1px;
+    }
+
+    .search-results {
+      position: absolute;
+      top: 46px;
+      left: 0;
+      right: 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      z-index: 40;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .search-result-item {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border: none;
+      border-bottom: 1px solid var(--border-color);
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .search-result-item:last-child {
+      border-bottom: none;
+    }
+
+    .search-result-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .search-result-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .search-result-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .location-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .select-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .city-select {
+      width: 100%;
+      height: 42px;
+      padding: 0 34px 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    .city-select:focus {
+      outline: 2px solid var(--emerald-500);
+      outline-offset: 1px;
+    }
+
+    .select-chevron {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--text-muted);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 42px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--emerald-500);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--emerald-700);
+      border-color: var(--emerald-700);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--emerald-800);
+      border-color: var(--emerald-800);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      border-color: #b45309;
+      color: #ffffff;
+    }
+
+    .btn-gold:hover {
+      filter: brightness(1.06);
+      border-color: #92400e;
+    }
+
+    .coord-info {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .week-nav {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .week-nav .btn {
+      height: 39px;
+      font-size: 0.8rem;
+      padding: 0 10px;
+    }
+
+    .week-range-badge {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--emerald-700);
+      background: var(--emerald-50);
+      border: 1px solid var(--emerald-100);
+      border-radius: 8px;
+      padding: 6px 10px;
+    }
+
+    html.dark .week-range-badge {
+      color: #6ee7b7;
+      border-color: #065f46;
+    }
+
+    /* =====================================================================
+       TABEL JADWAL SHOLAT 7 HARI (STICKY COLUMN + MOBILE-FIRST)
+       ===================================================================== */
+    .table-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .table-hint {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      gap: 8px;
+    }
+
+    .scroll-tip {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.prayer-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      min-width: 730px;
+      font-size: 0.88rem;
+    }
+
+    .prayer-table th,
+    .prayer-table td {
+      padding: 12px 10px;
+      text-align: center;
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    .prayer-table thead th {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    /* Kolom Pertama Sticky (Hari / Tanggal) */
+    .prayer-table th:first-child,
+    .prayer-table td:first-child {
+      position: sticky;
+      left: 0;
+      text-align: left;
+      padding-left: 14px;
+      padding-right: 12px;
+      min-width: 136px;
+      z-index: 3;
+      background: var(--bg-card);
+      box-shadow: 3px 0 6px -2px rgba(15, 23, 42, 0.08);
+    }
+
+    .prayer-table thead th:first-child {
+      z-index: 4;
+      background: var(--bg-subtle);
+    }
+
+    .prayer-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .prayer-table tbody tr:hover td,
+    .prayer-table tbody tr:hover td:first-child {
+      background-color: var(--bg-hover);
+    }
+
+    /* Highlight Baris Hari Ini */
+    .prayer-table tbody tr.is-today td {
+      background-color: var(--today-row-bg);
+      font-weight: 700;
+    }
+
+    .prayer-table tbody tr.is-today td:first-child {
+      background-color: var(--today-row-sticky);
+      border-left: 4px solid var(--emerald-500);
+      padding-left: 10px;
+    }
+
+    .day-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .day-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .day-name {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text-primary);
+    }
+
+    .today-badge {
+      display: inline-block;
+      font-size: 0.63rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      background: var(--emerald-700);
+      color: #ffffff;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .day-date {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .time-cell {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      color: var(--text-primary);
+    }
+
+    .time-cell.sub-time {
+      color: var(--text-secondary);
+    }
+
+    .time-cell.next-highlight {
+      background-color: var(--next-cell-bg) !important;
+      color: var(--next-cell-text) !important;
+      font-weight: 800;
+      box-shadow: inset 0 0 0 1.5px var(--next-cell-border);
+      border-radius: 6px;
+    }
+
+    /* =====================================================================
+       FOOTER / INFORMASI METODE
+       ===================================================================== */
+    .footer-info {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .footer-info strong {
+      color: var(--text-secondary);
+    }
+
+    /* =====================================================================
+       MODAL UMUM (KEAMANAN, IHTIYAT, PIN OVERLAY)
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 470px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 20px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 1.04rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lock-status-banner {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .lock-status-banner.is-locked {
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+      border: 1px solid var(--emerald-100);
+    }
+    html.dark .lock-status-banner.is-locked {
+      color: #6ee7b7;
+      border-color: #065f46;
+    }
+
+    .lock-status-banner.is-unlocked {
+      background: var(--amber-50);
+      color: var(--amber-700);
+      border: 1px solid var(--amber-100);
+    }
+    html.dark .lock-status-banner.is-unlocked {
+      color: #fde68a;
+      border-color: #78350f;
+    }
+
+    .device-id-box {
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-color);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .device-id-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .device-id-value {
+      font-family: var(--font-mono);
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: var(--emerald-600);
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+      word-break: break-all;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.94rem;
+      font-family: var(--font-mono);
+    }
+
+    .text-input:focus {
+      outline: 2px solid var(--emerald-500);
+      outline-offset: 1px;
+    }
+
+    .help-text {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .modal-actions .btn {
+      width: 100%;
+    }
+
+    .info-steps {
+      margin-top: 15px;
+      padding-top: 13px;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.77rem;
+      color: var(--text-secondary);
+    }
+
+    .info-steps ol {
+      padding-left: 18px;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    /* Grid Penyesuaian Ihtiyat */
+    .ihtiyat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .ihtiyat-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ihtiyat-item label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .stepper-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .stepper-btn:hover {
+      border-color: var(--emerald-500);
+    }
+
+    .stepper-val {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    /* =====================================================================
+       LAYAR AKSES DITOLAK (DEVICE LOCK SCREEN)
+       ===================================================================== */
+    .blocked-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: var(--bg-page);
+    }
+
+    .blocked-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-card);
+      border: 1px solid var(--danger-border);
+      border-radius: var(--radius-lg);
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .blocked-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .blocked-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--danger-text);
+      margin-bottom: 8px;
+    }
+
+    .blocked-desc {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    /* =====================================================================
+       TOAST NOTIFICATION
+       ===================================================================== */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 200;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    html.dark .toast {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (min-width: 768px) {
+      .container { padding: 24px 20px 52px; }
+      .hero-card { padding: 24px; }
+      .controls-card { padding: 16px 18px; }
+      .scroll-tip { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================================================================
+       LAYAR AKSES DITOLAK (MUNCUL JIKA PERANGKAT TIDAK TERDAFTAR)
+       =================================================================== -->
+  <div id="blocked-screen" class="blocked-screen hidden" role="alert">
+    <div class="blocked-card">
+      <div class="blocked-icon">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          <line x1="12" y1="15" x2="12" y2="17"></line>
+        </svg>
+      </div>
+      <h1 class="blocked-title">Akses Ditolak</h1>
+      <p class="blocked-desc">
+        Perangkat Tidak Terdaftar. Aplikasi <strong>Jadwal Sholat</strong> ini telah dikunci secara khusus untuk perangkat pemiliknya saja.
+      </p>
+      <div class="device-id-box">
+        <div class="device-id-label">Device ID Perangkat Ini</div>
+        <div id="blocked-device-id" class="device-id-value">DEV-XXXX-XXXX</div>
+        <button type="button" id="btn-copy-blocked-id" class="btn" style="width:100%;">Salin Device ID</button>
+      </div>
+      <p class="help-text">
+        Hubungi pemilik file atau gunakan perangkat yang telah didaftarkan untuk membuka jadwal sholat ini.
+      </p>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       OVERLAY PIN TAMBAHAN (OPSIONAL JIKA ACCESS_PIN DIISI & TERKUNCI)
+       =================================================================== -->
+  <div id="pin-overlay" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 360px; text-align: center;">
+      <div style="width:52px;height:52px;margin:0 auto 12px;border-radius:14px;background:var(--emerald-50);color:var(--emerald-600);display:flex;align-items:center;justify-content:center;">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:6px;">Masukkan PIN Akses</h2>
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:16px;">
+        Perangkat terverifikasi. Masukkan PIN untuk membuka jadwal sholat.
+      </p>
+      <form id="pin-form">
+        <input type="password" id="pin-input" class="text-input" inputmode="numeric" placeholder="Masukkan PIN..." autocomplete="off" style="text-align:center;letter-spacing:0.25em;font-size:1.1rem;margin-bottom:10px;" required />
+        <div id="pin-error" class="hidden" style="color:var(--danger-text);font-size:0.78rem;font-weight:600;margin-bottom:10px;">
+          PIN salah. Silakan coba lagi.
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Buka Jadwal Sholat</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       APLIKASI UTAMA JADWAL SHOLAT (ONLINE & OFFLINE HYBRID)
+       =================================================================== -->
+  <div id="app-root" class="container hidden">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">Jadwal Sholat 7 Hari</div>
+          <div class="brand-subtitle">
+            <span id="header-city-label">Semarang</span>
+            <span id="sync-badge" class="sync-badge offline" title="Status Sumber Data">
+              <span class="dot"></span>
+              <span id="sync-badge-text">Offline Engine</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Tombol Fullscreen (Layar Penuh) -->
+        <button type="button" id="btn-fullscreen" class="icon-btn" title="Masuk Layar Penuh" aria-label="Toggle Layar Penuh">
+          <svg id="icon-fs-enter" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <svg id="icon-fs-exit" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 14 10 14 10 20"></polyline>
+            <polyline points="20 10 14 10 14 4"></polyline>
+            <line x1="14" y1="10" x2="21" y2="3"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+        </button>
+
+        <!-- Tombol Pengaturan Ihtiyat -->
+        <button type="button" id="btn-ihtiyat" class="icon-btn" title="Pengaturan Ihtiyat (Penyesuaian Menit)" aria-label="Pengaturan Ihtiyat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="21" x2="4" y2="14"></line>
+            <line x1="4" y1="10" x2="4" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12" y2="3"></line>
+            <line x1="20" y1="21" x2="20" y2="16"></line>
+            <line x1="20" y1="12" x2="20" y2="3"></line>
+            <line x1="1" y1="14" x2="7" y2="14"></line>
+            <line x1="9" y1="8" x2="15" y2="8"></line>
+            <line x1="17" y1="16" x2="23" y2="16"></line>
+          </svg>
+          <span id="ihtiyat-dot" class="status-dot active-tune hidden"></span>
+        </button>
+
+        <!-- Tombol Keamanan & Kunci Perangkat -->
+        <button type="button" id="btn-security" class="icon-btn" title="Keamanan & Kunci Perangkat" aria-label="Keamanan & Kunci Perangkat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span id="lock-status-dot" class="status-dot unlocked"></span>
+        </button>
+
+        <!-- Tombol Toggle Dark / Light Mode -->
+        <button type="button" id="btn-theme" class="icon-btn" title="Ubah Tema Gelap/Terang" aria-label="Ubah Tema">
+          <svg id="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg id="icon-sun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Selector Metode Hisab -->
+    <section class="method-card" aria-label="Pilihan Metode Hisab">
+      <div class="method-top">
+        <div class="method-label">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+          </svg>
+          <span>Metode Hisab Waktu Sholat</span>
+        </div>
+        <button type="button" id="btn-force-sync" class="btn" style="height:28px;padding:0 10px;font-size:0.72rem;border-radius:7px;" title="Sinkronkan ulang dari Aladhan API">
+          &#8635; Sync
+        </button>
+      </div>
+
+      <div class="method-pills" id="method-pills" role="radiogroup" aria-label="Pilih Metode Hisab">
+        <button type="button" class="method-pill-btn" data-method="kemenag">
+          <span>Kemenag RI</span>
+          <span class="sub">20° / 18°</span>
+        </button>
+        <button type="button" class="method-pill-btn" data-method="muhammadiyah">
+          <span>Muhammadiyah</span>
+          <span class="sub">18° / 18°</span>
+        </button>
+        <button type="button" class="method-pill-btn" data-method="ummulqura">
+          <span>Ummul Qura</span>
+          <span class="sub">18.5° / +90m</span>
+        </button>
+        <button type="button" class="method-pill-btn" data-method="alazhar">
+          <span>Al-Azhar</span>
+          <span class="sub">19.5° / 17.5°</span>
+        </button>
+      </div>
+
+      <div class="method-params-bar">
+        <span id="method-params-text">Memuat parameter metode...</span>
+        <span id="method-ihtiyat-summary"></span>
+      </div>
+    </section>
+
+    <!-- Hero Card: Waktu Sholat Berikutnya, Countdown & Progres Bar -->
+    <section class="hero-card" aria-label="Waktu Sholat Berikutnya">
+      <svg class="hero-pattern" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
+        <polygon points="50,5 61,39 95,50 61,61 50,95 39,61 5,50 39,39" />
+      </svg>
+
+      <div class="hero-top">
+        <div>
+          <div id="today-masehi" class="date-masehi">Memuat tanggal...</div>
+          <div id="today-hijri" class="date-hijri">Memuat tanggal Hijriah...</div>
+        </div>
+        <div id="live-clock" class="live-clock">00:00:00</div>
+      </div>
+
+      <div class="hero-main">
+        <div>
+          <div class="next-label">Berikutnya &bull; <span id="hero-city-name">Semarang</span></div>
+          <div class="next-prayer-row">
+            <div id="next-prayer-name" class="next-prayer-name">--</div>
+            <div id="next-prayer-time" class="next-prayer-time">--:--</div>
+          </div>
+        </div>
+        <div class="countdown-box">
+          <div class="countdown-label">Hitung Mundur</div>
+          <div id="next-prayer-countdown" class="countdown-value">--:--:--</div>
+        </div>
+      </div>
+
+      <!-- Progres Bar Real-time -->
+      <div class="progress-section">
+        <div class="progress-meta">
+          <span id="progress-from-label">Dari --</span>
+          <span id="progress-percent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kontrol Lokasi (Pencarian Kota Online, Dropdown, GPS + IP Fallback) & Navigasi Minggu -->
+    <section class="controls-card" aria-label="Pengaturan Lokasi dan Minggu">
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <input type="search" id="city-search-input" class="search-input" placeholder="Cari kota di seluruh dunia (online) atau Indonesia..." autocomplete="off" />
+          <button type="button" id="btn-search-city" class="btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span>Cari</span>
+          </button>
+        </div>
+        <div id="search-results" class="search-results hidden"></div>
+      </div>
+
+      <div class="location-row">
+        <div class="select-wrap">
+          <select id="city-select" class="city-select" aria-label="Pilih Kota Cepat"></select>
+          <svg class="select-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+        <button type="button" id="btn-gps" class="btn btn-primary" title="Deteksi Lokasi Otomatis (GPS / IP Cadangan)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M12 2v3m0 14v3M2 12h3m14 0h3"></path>
+            <circle cx="12" cy="12" r="8"></circle>
+          </svg>
+          <span>GPS</span>
+        </button>
+      </div>
+
+      <div class="coord-info">
+        <span id="coord-display">Koordinat: -6.9667°, 110.4167° (UTC+7)</span>
+        <span id="week-range-text">Jadwal 7 Hari</span>
+      </div>
+
+      <div class="week-nav">
+        <button type="button" id="btn-prev-week" class="btn">&lsaquo; Minggu Lalu</button>
+        <button type="button" id="btn-this-week" class="btn week-range-badge">Minggu Ini</button>
+        <button type="button" id="btn-next-week" class="btn">Minggu Depan &rsaquo;</button>
+      </div>
+    </section>
+
+    <!-- Tabel Jadwal Sholat 7 Hari Penuh -->
+    <section class="table-card" aria-label="Tabel Jadwal Sholat Seminggu">
+      <div class="table-hint">
+        <strong id="table-title-text">Jadwal 7 Hari Penuh</strong>
+        <span class="scroll-tip">Geser tabel ke samping &rarr;</span>
+      </div>
+      <div class="table-wrapper">
+        <table class="prayer-table">
+          <thead>
+            <tr>
+              <th>Hari / Tanggal</th>
+              <th>Imsak</th>
+              <th>Subuh</th>
+              <th>Syuruq</th>
+              <th>Dhuha</th>
+              <th>Dzuhur</th>
+              <th>Ashar</th>
+              <th>Maghrib</th>
+              <th>Isya</th>
+            </tr>
+          </thead>
+          <tbody id="prayer-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Footer Keterangan Metode & Mode Hybrid -->
+    <footer class="footer-info">
+      <strong>Mode Hybrid Online &amp; Offline:</strong>
+      Saat online, jadwal disinkronkan dari <em>Aladhan API</em>. Saat offline/lambat, mesin astronomi <em>PrayTimes</em> bawaan menghitung jadwal langsung di perangkat Anda.
+      <strong>Imsak</strong> = Subuh &minus; 10 mnt, <strong>Dhuha</strong> = Syuruq + 20 mnt (&approx; 4.5&deg;), <strong>Ashar</strong> = Mazhab Syafi'i/Jumhur.
+    </footer>
+  </div>
+
+  <!-- ===================================================================
+       MODAL PENGATURAN IHTIYAT (PENYESUAIAN MENIT MANUAL)
+       =================================================================== -->
+  <div id="ihtiyat-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ihtiyat-modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="ihtiyat-modal-title" class="modal-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          Penyesuaian Ihtiyat (Menit)
+        </h2>
+        <button type="button" id="btn-close-ihtiyat" class="close-btn" aria-label="Tutup">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <p class="help-text" style="margin-top:0;margin-bottom:14px;">
+        Tambahkan atau kurangi menit secara manual di atas hasil metode hisab aktif. Nilai <strong>0</strong> mengikuti standar metode apa adanya.
+      </p>
+
+      <div class="ihtiyat-grid" id="ihtiyat-grid"></div>
+
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button type="button" id="btn-reset-ihtiyat" class="btn" style="flex:1;">Reset ke 0</button>
+        <button type="button" id="btn-save-ihtiyat" class="btn btn-primary" style="flex:1;">Simpan &amp; Terapkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL KEAMANAN & KUNCI PERANGKAT (DEVICE LOCK)
+       =================================================================== -->
+  <div id="security-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="security-modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="security-modal-title" class="modal-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          Kunci Perangkat (Device Lock)
+        </h2>
+        <button type="button" id="btn-close-modal" class="close-btn" aria-label="Tutup">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div id="modal-lock-banner" class="lock-status-banner is-unlocked">
+        Status: Belum dikunci ke perangkat tertentu.
+      </div>
+
+      <div class="device-id-box">
+        <div class="device-id-label">Device ID Perangkat Saat Ini</div>
+        <div id="modal-device-id" class="device-id-value">DEV-XXXX-XXXX</div>
+        <button type="button" id="btn-copy-device-id" class="btn" style="width:100%;height:38px;">Salin Device ID</button>
+      </div>
+
+      <div class="form-group">
+        <label for="export-pin-input" class="form-label">PIN Tambahan saat File Terkunci (Opsional)</label>
+        <input type="text" id="export-pin-input" class="text-input" placeholder="Kosongkan jika tanpa PIN" maxlength="12" />
+        <p class="help-text">
+          Jika diisi (misal <code>1234</code>), file terkunci juga meminta PIN ini saat dibuka. Kosongkan agar langsung terbuka khusus di HP ini saja.
+        </p>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-download-locked" class="btn btn-gold">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Download index.html Terkunci untuk HP Ini
+        </button>
+      </div>
+
+      <div class="info-steps">
+        <strong>Tips Kunci Perangkat untuk GitHub Pages:</strong>
+        <ol>
+          <li>Upload dulu file <code>index.html</code> ini ke GitHub Pages hingga bisa dibuka lewat link HTTPS di HP Anda.</li>
+          <li>Buka link GitHub Pages tersebut di HP Anda &rarr; ketuk ikon Gembok &rarr; tekan <strong>Download index.html Terkunci untuk HP Ini</strong>.</li>
+          <li>Ganti (replace) file <code>index.html</code> di repositori GitHub dengan file terkunci tersebut agar hanya HP Anda yang bisa mengaksesnya.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ===================================================================
+       JAVASCRIPT ENGINE (PWA + FULLSCREEN + DEVICE LOCK + 4 METODE + HYBRID)
+       =================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      // Daftarkan Service Worker opsional untuk dukungan PWA (GitHub Pages HTTPS)
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+
+      // =========================================================================
+      // KONFIGURASI KUNCI PERANGKAT (DEVICE LOCK)
+      // =========================================================================
+      /*__LOCK_ID_START__*/const ALLOWED_DEVICE_ID = "";/*__LOCK_ID_END__*/
+      /*__LOCK_PIN_START__*/const ACCESS_PIN = "";/*__LOCK_PIN_END__*/
+
+      // =========================================================================
+      // 1. DEFINISI 4 METODE HISAB
+      // =========================================================================
+      const CALC_METHODS = {
+        kemenag: {
+          id: "kemenag",
+          name: "Kemenag RI",
+          shortName: "Kemenag RI",
+          fajrAngle: 20.0,
+          ishaAngle: 18.0,
+          ishaInterval: null,
+          defaultIhtiyat: 2,
+          syuruqOffset: -1,
+          aladhanQuery: "method=20",
+          apiIncludesIhtiyat: false,
+          paramsText: "Subuh 20° • Isya 18° • Ashar Syafi'i • Ihtiyat +2 menit"
+        },
+        muhammadiyah: {
+          id: "muhammadiyah",
+          name: "Muhammadiyah (Majelis Tarjih)",
+          shortName: "Muhammadiyah",
+          fajrAngle: 18.0,
+          ishaAngle: 18.0,
+          ishaInterval: null,
+          defaultIhtiyat: 2,
+          syuruqOffset: -1,
+          aladhanQuery: "method=99&methodSettings=18,null,18",
+          apiIncludesIhtiyat: false,
+          paramsText: "Subuh 18° (Tarjih) • Isya 18° • Ashar Syafi'i • Ihtiyat +2 menit"
+        },
+        ummulqura: {
+          id: "ummulqura",
+          name: "Ummul Qura, Makkah",
+          shortName: "Ummul Qura",
+          fajrAngle: 18.5,
+          ishaAngle: null,
+          ishaInterval: 90,
+          defaultIhtiyat: 0,
+          syuruqOffset: 0,
+          aladhanQuery: "method=4",
+          apiIncludesIhtiyat: true,
+          paramsText: "Subuh 18.5° • Isya +90 mnt setelah Maghrib • Ashar Syafi'i"
+        },
+        alazhar: {
+          id: "alazhar",
+          name: "Al-Azhar / Mesir (EGAS)",
+          shortName: "Al-Azhar",
+          fajrAngle: 19.5,
+          ishaAngle: 17.5,
+          ishaInterval: null,
+          defaultIhtiyat: 0,
+          syuruqOffset: 0,
+          aladhanQuery: "method=5",
+          apiIncludesIhtiyat: true,
+          paramsText: "Subuh 19.5° • Isya 17.5° • Egyptian General Authority of Survey"
+        }
+      };
+
+      // =========================================================================
+      // 2. DEVICE FINGERPRINT UNIK (OFFLINE & STABIL PORTRAIT/LANDSCAPE)
+      // =========================================================================
+      function hashString(str) {
+        let h1 = 0x811c9dc5;
+        let h2 = 0x1505;
+        for (let i = 0; i < str.length; i++) {
+          const ch = str.charCodeAt(i);
+          h1 ^= ch;
+          h1 = Math.imul(h1, 0x01000193);
+          h2 = ((h2 << 5) + h2) ^ ch;
+        }
+        const hex1 = (h1 >>> 0).toString(16).toUpperCase().padStart(8, "0");
+        const hex2 = (h2 >>> 0).toString(16).toUpperCase().padStart(8, "0");
+        return "DEV-" + hex1.slice(0, 4) + "-" + hex2.slice(0, 4);
+      }
+
+      function getCanvasFingerprint() {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = 240;
+          canvas.height = 50;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return "no-canvas";
+          ctx.textBaseline = "top";
+          ctx.font = "14px Arial, sans-serif";
+          ctx.fillStyle = "#059669";
+          ctx.fillRect(10, 6, 90, 22);
+          ctx.fillStyle = "#0f172a";
+          ctx.fillText("SholatLock-ID-2026", 14, 10);
+          ctx.strokeStyle = "#f59e0b";
+          ctx.beginPath();
+          ctx.arc(185, 25, 16, 0, Math.PI * 2);
+          ctx.stroke();
+          return canvas.toDataURL();
+        } catch (e) {
+          return "canvas-err";
+        }
+      }
+
+      function generateDeviceFingerprint() {
+        const sw = Math.min(screen.width || 0, screen.height || 0);
+        const sh = Math.max(screen.width || 0, screen.height || 0);
+        let tz = "UTC";
+        try {
+          tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+        } catch (e) {
+          tz = String(new Date().getTimezoneOffset());
+        }
+        const components = [
+          navigator.userAgent || "",
+          sw + "x" + sh,
+          String(screen.colorDepth || ""),
+          String(window.devicePixelRatio || 1),
+          tz,
+          String(navigator.hardwareConcurrency || "na"),
+          String(navigator.platform || "na"),
+          getCanvasFingerprint()
+        ];
+        return hashString(components.join("||"));
+      }
+
+      const CURRENT_DEVICE_ID = generateDeviceFingerprint();
+
+      // =========================================================================
+      // 3. MESIN ASTRONOMI PRAYTIMES (100% OFFLINE FALLBACK UNTUK 4 METODE)
+      // =========================================================================
+      const PrayTimesEngine = (function () {
+        const dtr = (d) => (d * Math.PI) / 180.0;
+        const rtd = (r) => (r * 180.0) / Math.PI;
+        const sin = (d) => Math.sin(dtr(d));
+        const cos = (d) => Math.cos(dtr(d));
+        const tan = (d) => Math.tan(dtr(d));
+        const arcsin = (d) => rtd(Math.asin(Math.max(-1, Math.min(1, d))));
+        const arccos = (d) => rtd(Math.acos(Math.max(-1, Math.min(1, d))));
+        const arccot = (x) => rtd(Math.atan(1 / x));
+        const arctan2 = (y, x) => rtd(Math.atan2(y, x));
+
+        const fix = (a, b) => {
+          a = a - b * Math.floor(a / b);
+          return a < 0 ? a + b : a;
+        };
+        const fixAngle = (a) => fix(a, 360);
+        const fixHour = (a) => fix(a, 24);
+
+        function julianDate(year, month, day) {
+          if (month <= 2) {
+            year -= 1;
+            month += 12;
+          }
+          const A = Math.floor(year / 100);
+          const B = 2 - A + Math.floor(A / 4);
+          return (
+            Math.floor(365.25 * (year + 4716)) +
+            Math.floor(30.6001 * (month + 1)) +
+            day +
+            B -
+            1524.5
+          );
+        }
+
+        function sunPosition(jd) {
+          const D = jd - 2451545.0;
+          const g = fixAngle(357.529 + 0.98560028 * D);
+          const q = fixAngle(280.459 + 0.98564736 * D);
+          const L = fixAngle(q + 1.915 * sin(g) + 0.02 * sin(2 * g));
+          const e = 23.439 - 0.00000036 * D;
+          const RA = arctan2(cos(e) * sin(L), cos(L)) / 15.0;
+          const eqt = q / 15.0 - fixHour(RA);
+          const decl = arcsin(sin(e) * sin(L));
+          return { declination: decl, equation: eqt };
+        }
+
+        function computeRawMinutes(date, lat, lng, tz, methodConfig) {
+          const year = date.getFullYear();
+          const month = date.getMonth() + 1;
+          const day = date.getDate();
+          const jDate = julianDate(year, month, day) - lng / (15.0 * 24.0);
+
+          const midDay = (t) => {
+            const eqt = sunPosition(jDate + t).equation;
+            return fixHour(12 - eqt);
+          };
+
+          const sunAngleTime = (angle, t, direction) => {
+            const decl = sunPosition(jDate + t).declination;
+            const noon = midDay(t);
+            const num = -sin(angle) - sin(decl) * sin(lat);
+            const den = cos(decl) * cos(lat);
+            const T = arccos(num / den) / 15.0;
+            return noon + (direction === "ccw" ? -T : T);
+          };
+
+          const asrTime = (factor, t) => {
+            const decl = sunPosition(jDate + t).declination;
+            const angle = -arccot(factor + tan(Math.abs(lat - decl)));
+            return sunAngleTime(angle, t, "cw");
+          };
+
+          let times = {
+            fajr: 5 / 24,
+            sunrise: 6 / 24,
+            dhuhr: 12 / 24,
+            asr: 13 / 24,
+            maghrib: 18 / 24,
+            isha: 18 / 24
+          };
+
+          for (let i = 0; i < 2; i++) {
+            const fajr = sunAngleTime(methodConfig.fajrAngle, times.fajr, "ccw");
+            const sunrise = sunAngleTime(0.833, times.sunrise, "ccw");
+            const dhuhr = midDay(times.dhuhr);
+            const asr = asrTime(1, times.asr);
+            const maghrib = sunAngleTime(0.833, times.maghrib, "cw");
+            const isha = methodConfig.ishaInterval
+              ? maghrib + methodConfig.ishaInterval / 60.0
+              : sunAngleTime(methodConfig.ishaAngle, times.isha, "cw");
+
+            times = {
+              fajr: fajr / 24,
+              sunrise: sunrise / 24,
+              dhuhr: dhuhr / 24,
+              asr: asr / 24,
+              maghrib: maghrib / 24,
+              isha: isha / 24
+            };
+          }
+
+          const offset = tz - lng / 15.0;
+          const toLocalMin = (dayFraction) => Math.round(fixHour(dayFraction * 24 + offset) * 60);
+
+          const baseIht = methodConfig.defaultIhtiyat || 0;
+          const subuh = toLocalMin(times.fajr) + baseIht;
+          const syuruq = toLocalMin(times.sunrise) + (methodConfig.syuruqOffset || 0);
+          const dzuhur = toLocalMin(times.dhuhr) + baseIht;
+          const ashar = toLocalMin(times.asr) + baseIht;
+          const maghrib = toLocalMin(times.maghrib) + baseIht;
+          const isya = methodConfig.ishaInterval
+            ? maghrib + methodConfig.ishaInterval
+            : toLocalMin(times.isha) + baseIht;
+
+          return { subuh, syuruq, dzuhur, ashar, maghrib, isya };
+        }
+
+        return { computeRawMinutes };
+      })();
+
+      // =========================================================================
+      // 4. DAFTAR KOTA INDONESIA & KONVERSI TANGGAL HIJRIAH AKURAT (INDONESIA)
+      // =========================================================================
+      const CITIES = [
+        { id: "semarang", name: "Semarang", lat: -6.9667, lng: 110.4167, tz: 7 },
+        { id: "jakarta", name: "Jakarta", lat: -6.2088, lng: 106.8456, tz: 7 },
+        { id: "surabaya", name: "Surabaya", lat: -7.2575, lng: 112.7521, tz: 7 },
+        { id: "yogyakarta", name: "Yogyakarta", lat: -7.7956, lng: 110.3695, tz: 7 },
+        { id: "solo", name: "Solo (Surakarta)", lat: -7.5755, lng: 110.8243, tz: 7 },
+        { id: "bandung", name: "Bandung", lat: -6.9175, lng: 107.6191, tz: 7 },
+        { id: "malang", name: "Malang", lat: -7.9666, lng: 112.6326, tz: 7 },
+        { id: "purwokerto", name: "Purwokerto", lat: -7.4244, lng: 109.2302, tz: 7 },
+        { id: "tegal", name: "Tegal", lat: -6.8694, lng: 109.1402, tz: 7 },
+        { id: "cirebon", name: "Cirebon", lat: -6.7320, lng: 108.5523, tz: 7 },
+        { id: "medan", name: "Medan", lat: 3.5952, lng: 98.6722, tz: 7 },
+        { id: "palembang", name: "Palembang", lat: -2.9761, lng: 104.7754, tz: 7 },
+        { id: "padang", name: "Padang", lat: -0.9471, lng: 100.4172, tz: 7 },
+        { id: "pekanbaru", name: "Pekanbaru", lat: 0.5071, lng: 101.4478, tz: 7 },
+        { id: "banda-aceh", name: "Banda Aceh", lat: 5.5483, lng: 95.3238, tz: 7 },
+        { id: "bandar-lampung", name: "Bandar Lampung", lat: -5.4292, lng: 105.2610, tz: 7 },
+        { id: "pontianak", name: "Pontianak", lat: -0.0263, lng: 109.3425, tz: 7 },
+        { id: "banjarmasin", name: "Banjarmasin", lat: -3.3194, lng: 114.5908, tz: 8 },
+        { id: "balikpapan", name: "Balikpapan", lat: -1.2379, lng: 116.8529, tz: 8 },
+        { id: "samarinda", name: "Samarinda", lat: -0.5022, lng: 117.1536, tz: 8 },
+        { id: "denpasar", name: "Denpasar", lat: -8.6705, lng: 115.2126, tz: 8 },
+        { id: "mataram", name: "Mataram", lat: -8.5833, lng: 116.1167, tz: 8 },
+        { id: "makassar", name: "Makassar", lat: -5.1477, lng: 119.4327, tz: 8 },
+        { id: "manado", name: "Manado", lat: 1.4748, lng: 124.8421, tz: 8 },
+        { id: "ambon", name: "Ambon", lat: -3.6954, lng: 128.1814, tz: 9 },
+        { id: "jayapura", name: "Jayapura", lat: -2.5916, lng: 140.6690, tz: 9 },
+        { id: "makkah", name: "Makkah, Arab Saudi", lat: 21.4225, lng: 39.8262, tz: 3 },
+        { id: "madinah", name: "Madinah, Arab Saudi", lat: 24.5247, lng: 39.5692, tz: 3 },
+        { id: "kairo", name: "Kairo, Mesir", lat: 30.0444, lng: 31.2357, tz: 2 }
+      ];
+
+      const HARI_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+      const BULAN_ID = [
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      ];
+      const BULAN_SHORT = [
+        "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+        "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
+      ];
+      const HIJRI_MONTHS = [
+        "Muharram", "Safar", "Rabiul Awal", "Rabiul Akhir",
+        "Jumadil Awal", "Jumadil Akhir", "Rajab", "Syaban",
+        "Ramadan", "Syawal", "Zulkaidah", "Zulhijah"
+      ];
+
+      function formatMasehiLengkap(date) {
+        return (
+          HARI_ID[date.getDay()] + ", " +
+          date.getDate() + " " +
+          BULAN_ID[date.getMonth()] + " " +
+          date.getFullYear()
+        );
+      }
+
+      // Algoritma Konversi Masehi ke Hijriah (Kuwaiti) — bebas bug Intl/SM di Android
+      function getHijriDateString(date) {
+        let day = date.getDate();
+        let m = date.getMonth() + 1;
+        let y = date.getFullYear();
+        if (m < 3) {
+          y -= 1;
+          m += 12;
+        }
+        const a = Math.floor(y / 100);
+        const b = y < 1583 ? 0 : 2 - a + Math.floor(a / 4);
+        const jd =
+          Math.floor(365.25 * (y + 4716)) +
+          Math.floor(30.6001 * (m + 1)) +
+          day +
+          b -
+          1524;
+        let z = jd - 1948440 + 10632;
+        const n = Math.floor((z - 1) / 10631);
+        z = z - 10631 * n + 354;
+        const j =
+          Math.floor((10985 - z) / 5316) * Math.floor((50 * z) / 17719) +
+          Math.floor(z / 5670) * Math.floor((43 * z) / 15238);
+        z =
+          z -
+          Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) -
+          Math.floor(j / 16) * Math.floor((15238 * j) / 43) +
+          29;
+        const hMonth = Math.floor((24 * z) / 709);
+        const hDay = z - Math.floor((709 * hMonth) / 24);
+        const hYear = 30 * n + j - 30;
+        const monthName = HIJRI_MONTHS[(hMonth - 1 + 12) % 12] || "Muharram";
+        return `${hDay} ${monthName} ${hYear} H`;
+      }
+
+      function estimateTimezone(lat, lng) {
+        if (lat >= -11 && lat <= 6 && lng >= 94 && lng <= 141.5) {
+          if (lng < 114.5) return 7;
+          if (lng < 127.5) return 8;
+          return 9;
+        }
+        return Math.round(lng / 15);
+      }
+
+      // =========================================================================
+      // 5. STATE APLIKASI & CACHE ALADHAN API
+      // =========================================================================
+      const DEFAULT_IHTIYAT = {
+        subuh: 0,
+        syuruq: 0,
+        dzuhur: 0,
+        ashar: 0,
+        maghrib: 0,
+        isya: 0
+      };
+
+      let state = {
+        methodId: "kemenag",
+        location: { ...CITIES[0] }, // Default Semarang
+        weekOffset: 0,
+        nextPrayerKey: null,
+        dataSource: "offline",
+        userIhtiyat: { ...DEFAULT_IHTIYAT }
+      };
+
+      const apiMonthCache = new Map();
+      let activeSyncToken = 0;
+
+      const el = {
+        blockedScreen: document.getElementById("blocked-screen"),
+        blockedDeviceId: document.getElementById("blocked-device-id"),
+        btnCopyBlockedId: document.getElementById("btn-copy-blocked-id"),
+        pinOverlay: document.getElementById("pin-overlay"),
+        pinForm: document.getElementById("pin-form"),
+        pinInput: document.getElementById("pin-input"),
+        pinError: document.getElementById("pin-error"),
+        appRoot: document.getElementById("app-root"),
+        headerCityLabel: document.getElementById("header-city-label"),
+        syncBadge: document.getElementById("sync-badge"),
+        syncBadgeText: document.getElementById("sync-badge-text"),
+        btnFullscreen: document.getElementById("btn-fullscreen"),
+        iconFsEnter: document.getElementById("icon-fs-enter"),
+        iconFsExit: document.getElementById("icon-fs-exit"),
+        btnIhtiyat: document.getElementById("btn-ihtiyat"),
+        ihtiyatDot: document.getElementById("ihtiyat-dot"),
+        btnSecurity: document.getElementById("btn-security"),
+        lockStatusDot: document.getElementById("lock-status-dot"),
+        btnTheme: document.getElementById("btn-theme"),
+        iconMoon: document.getElementById("icon-moon"),
+        iconSun: document.getElementById("icon-sun"),
+        methodPills: document.getElementById("method-pills"),
+        methodParamsText: document.getElementById("method-params-text"),
+        methodIhtiyatSummary: document.getElementById("method-ihtiyat-summary"),
+        btnForceSync: document.getElementById("btn-force-sync"),
+        todayMasehi: document.getElementById("today-masehi"),
+        todayHijri: document.getElementById("today-hijri"),
+        liveClock: document.getElementById("live-clock"),
+        heroCityName: document.getElementById("hero-city-name"),
+        nextPrayerName: document.getElementById("next-prayer-name"),
+        nextPrayerTime: document.getElementById("next-prayer-time"),
+        nextPrayerCountdown: document.getElementById("next-prayer-countdown"),
+        progressFromLabel: document.getElementById("progress-from-label"),
+        progressPercent: document.getElementById("progress-percent"),
+        progressFill: document.getElementById("progress-fill"),
+        citySearchInput: document.getElementById("city-search-input"),
+        btnSearchCity: document.getElementById("btn-search-city"),
+        searchResults: document.getElementById("search-results"),
+        citySelect: document.getElementById("city-select"),
+        btnGps: document.getElementById("btn-gps"),
+        coordDisplay: document.getElementById("coord-display"),
+        weekRangeText: document.getElementById("week-range-text"),
+        btnPrevWeek: document.getElementById("btn-prev-week"),
+        btnThisWeek: document.getElementById("btn-this-week"),
+        btnNextWeek: document.getElementById("btn-next-week"),
+        tableTitleText: document.getElementById("table-title-text"),
+        prayerTbody: document.getElementById("prayer-tbody"),
+        ihtiyatModal: document.getElementById("ihtiyat-modal"),
+        btnCloseIhtiyat: document.getElementById("btn-close-ihtiyat"),
+        ihtiyatGrid: document.getElementById("ihtiyat-grid"),
+        btnResetIhtiyat: document.getElementById("btn-reset-ihtiyat"),
+        btnSaveIhtiyat: document.getElementById("btn-save-ihtiyat"),
+        securityModal: document.getElementById("security-modal"),
+        btnCloseModal: document.getElementById("btn-close-modal"),
+        modalLockBanner: document.getElementById("modal-lock-banner"),
+        modalDeviceId: document.getElementById("modal-device-id"),
+        btnCopyDeviceId: document.getElementById("btn-copy-device-id"),
+        exportPinInput: document.getElementById("export-pin-input"),
+        btnDownloadLocked: document.getElementById("btn-download-locked"),
+        toast: document.getElementById("toast")
+      };
+
+      // =========================================================================
+      // 6. UTILITAS UI (TOAST, CLIPBOARD, TEMA, FULLSCREEN, FORMAT WAKTU)
+      // =========================================================================
+      let toastTimer = null;
+      function showToast(message) {
+        el.toast.textContent = message;
+        el.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove("show"), 3000);
+      }
+
+      function copyTextToClipboard(text) {
+        try {
+          const tempInput = document.createElement("textarea");
+          tempInput.value = text;
+          tempInput.setAttribute("readonly", "");
+          tempInput.style.position = "fixed";
+          tempInput.style.opacity = "0";
+          tempInput.style.left = "-9999px";
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          tempInput.setSelectionRange(0, 99999);
+          const ok = document.execCommand("copy");
+          document.body.removeChild(tempInput);
+          showToast(ok ? "Device ID berhasil disalin: " + text : "Salin manual: " + text);
+        } catch (err) {
+          showToast("Salin manual Device ID: " + text);
+        }
+      }
+
+      function applyTheme(theme) {
+        const isDark = theme === "dark";
+        document.documentElement.classList.toggle("dark", isDark);
+        el.iconMoon.classList.toggle("hidden", isDark);
+        el.iconSun.classList.toggle("hidden", !isDark);
+        try { localStorage.setItem("jadwal_sholat_theme", theme); } catch (e) {}
+      }
+
+      function initTheme() {
+        let saved = null;
+        try { saved = localStorage.getItem("jadwal_sholat_theme"); } catch (e) {}
+        if (saved === "dark" || saved === "light") {
+          applyTheme(saved);
+        } else {
+          const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          applyTheme(prefersDark ? "dark" : "light");
+        }
+      }
+
+      // Fitur Fullscreen API (Masuk / Keluar Layar Penuh)
+      function isFullscreenActive() {
+        return !!(document.fullscreenElement || document.webkitFullscreenElement);
+      }
+
+      function updateFullscreenUI() {
+        const active = isFullscreenActive();
+        el.iconFsEnter.classList.toggle("hidden", active);
+        el.iconFsExit.classList.toggle("hidden", !active);
+        el.btnFullscreen.classList.toggle("is-active", active);
+        el.btnFullscreen.title = active ? "Keluar Layar Penuh" : "Masuk Layar Penuh";
+      }
+
+      function toggleFullscreen() {
+        const docEl = document.documentElement;
+        try {
+          if (!isFullscreenActive()) {
+            const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+            if (req) {
+              const res = req.call(docEl);
+              if (res && typeof res.catch === "function") {
+                res.catch(() => showToast("Browser tidak mengizinkan layar penuh otomatis."));
+              }
+            } else {
+              showToast("Perangkat/browser ini tidak mendukung mode layar penuh.");
+            }
+          } else {
+            const exit = document.exitFullscreen || document.webkitExitFullscreen;
+            if (exit) {
+              const res = exit.call(document);
+              if (res && typeof res.catch === "function") {
+                res.catch(() => {});
+              }
+            }
+          }
+        } catch (e) {
+          showToast("Mode layar penuh tidak didukung di browser ini.");
+        }
+      }
+
+      function setSyncStatus(mode) {
+        state.dataSource = mode;
+        el.syncBadge.className = "sync-badge " + mode;
+        if (mode === "online") {
+          el.syncBadgeText.textContent = "Online Sync";
+        } else if (mode === "syncing") {
+          el.syncBadgeText.textContent = "Menyinkronkan...";
+        } else {
+          el.syncBadgeText.textContent = "Offline Engine";
+        }
+      }
+
+      function formatMinutes(totalMin) {
+        const mNorm = ((totalMin % 1440) + 1440) % 1440;
+        const hh = Math.floor(mNorm / 60);
+        const mm = mNorm % 60;
+        return String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0");
+      }
+
+      function parseHHMMToMinutes(str) {
+        if (!str) return 0;
+        const clean = String(str).split(" ")[0].trim();
+        const parts = clean.split(":");
+        return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+      }
+
+      function toDateKey(date) {
+        return (
+          date.getFullYear() + "-" +
+          String(date.getMonth() + 1).padStart(2, "0") + "-" +
+          String(date.getDate()).padStart(2, "0")
+        );
+      }
+
+      // =========================================================================
+      // 7. SINKRONISASI ONLINE (ALADHAN API) + FALLBACK OFFLINE (PRAYTIMES)
+      // =========================================================================
+      function getMonthCacheKey(year, month, lat, lng, methodId) {
+        return `${year}-${month}|${lat.toFixed(3)},${lng.toFixed(3)}|${methodId}`;
+      }
+
+      async function fetchAladhanMonth(year, month, lat, lng, methodId) {
+        const cacheKey = getMonthCacheKey(year, month, lat, lng, methodId);
+        if (apiMonthCache.has(cacheKey)) {
+          return apiMonthCache.get(cacheKey);
+        }
+
+        const methodCfg = CALC_METHODS[methodId] || CALC_METHODS.kemenag;
+        const url =
+          `https://api.aladhan.com/v1/calendar/${year}/${month}` +
+          `?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}` +
+          `&${methodCfg.aladhanQuery}&school=0`;
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 7000);
+
+        try {
+          const res = await fetch(url, { signal: controller.signal });
+          clearTimeout(timeoutId);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const json = await res.json();
+          if (json.code !== 200 || !Array.isArray(json.data)) {
+            throw new Error("Format API tidak valid");
+          }
+
+          const dayMap = new Map();
+          const baseIht = methodCfg.apiIncludesIhtiyat ? 0 : (methodCfg.defaultIhtiyat || 0);
+
+          json.data.forEach((entry) => {
+            const g = entry.date && entry.date.gregorian;
+            const t = entry.timings;
+            if (!g || !t) return;
+            const dKey = `${g.year}-${String(g.month.number).padStart(2, "0")}-${String(g.day).padStart(2, "0")}`;
+
+            const subuh = parseHHMMToMinutes(t.Fajr) + baseIht;
+            const syuruq = parseHHMMToMinutes(t.Sunrise) + (methodCfg.syuruqOffset || 0);
+            const dzuhur = parseHHMMToMinutes(t.Dhuhr) + baseIht;
+            const ashar = parseHHMMToMinutes(t.Asr) + baseIht;
+            const maghrib = parseHHMMToMinutes(t.Maghrib) + baseIht;
+            const isya = parseHHMMToMinutes(t.Isha) + baseIht;
+
+            let hijriText = "";
+            if (entry.date && entry.date.hijri) {
+              const h = entry.date.hijri;
+              const hMonthIdx = (parseInt(h.month.number, 10) || 1) - 1;
+              hijriText = `${h.day} ${HIJRI_MONTHS[hMonthIdx] || "Muharram"} ${h.year} H`;
+            }
+
+            dayMap.set(dKey, { subuh, syuruq, dzuhur, ashar, maghrib, isya, hijriText });
+          });
+
+          apiMonthCache.set(cacheKey, dayMap);
+          return dayMap;
+        } catch (err) {
+          clearTimeout(timeoutId);
+          return null;
+        }
+      }
+
+      function getDaySchedule(date) {
+        const methodCfg = CALC_METHODS[state.methodId] || CALC_METHODS.kemenag;
+        const year = date.getFullYear();
+        const month = date.getMonth() + 1;
+        const dKey = toDateKey(date);
+        const cacheKey = getMonthCacheKey(year, month, state.location.lat, state.location.lng, state.methodId);
+
+        let raw = null;
+        let source = "offline";
+        let hijriFromApi = "";
+
+        const cachedMonth = apiMonthCache.get(cacheKey);
+        if (cachedMonth && cachedMonth.has(dKey)) {
+          const item = cachedMonth.get(dKey);
+          raw = {
+            subuh: item.subuh,
+            syuruq: item.syuruq,
+            dzuhur: item.dzuhur,
+            ashar: item.ashar,
+            maghrib: item.maghrib,
+            isya: item.isya
+          };
+          hijriFromApi = item.hijriText || "";
+          source = "online";
+        } else {
+          raw = PrayTimesEngine.computeRawMinutes(
+            date,
+            state.location.lat,
+            state.location.lng,
+            state.location.tz,
+            methodCfg
+          );
+          source = "offline";
+        }
+
+        const u = state.userIhtiyat;
+        const subuhMin = raw.subuh + (u.subuh || 0);
+        const imsakMin = subuhMin - 10;
+        const syuruqMin = raw.syuruq + (u.syuruq || 0);
+        const dhuhaMin = syuruqMin + 20;
+        const dzuhurMin = raw.dzuhur + (u.dzuhur || 0);
+        const asharMin = raw.ashar + (u.ashar || 0);
+        const maghribMin = raw.maghrib + (u.maghrib || 0);
+        const isyaMin = raw.isya + (u.isya || 0);
+
+        return {
+          source,
+          hijriFromApi,
+          minutes: {
+            imsak: imsakMin,
+            subuh: subuhMin,
+            syuruq: syuruqMin,
+            dhuha: dhuhaMin,
+            dzuhur: dzuhurMin,
+            ashar: asharMin,
+            maghrib: maghribMin,
+            isya: isyaMin
+          },
+          formatted: {
+            imsak: formatMinutes(imsakMin),
+            subuh: formatMinutes(subuhMin),
+            syuruq: formatMinutes(syuruqMin),
+            dhuha: formatMinutes(dhuhaMin),
+            dzuhur: formatMinutes(dzuhurMin),
+            ashar: formatMinutes(asharMin),
+            maghrib: formatMinutes(maghribMin),
+            isya: formatMinutes(isyaMin)
+          }
+        };
+      }
+
+      async function syncCurrentWeekOnline(showFeedback) {
+        const token = ++activeSyncToken;
+        if (!navigator.onLine) {
+          setSyncStatus("offline");
+          renderScheduleTable();
+          updateLiveClockAndCountdown();
+          if (showFeedback) showToast("Sedang offline. Menggunakan mesin PrayTimes lokal.");
+          return;
+        }
+
+        setSyncStatus("syncing");
+        const now = new Date();
+        const start = getStartOfWeek(now, state.weekOffset);
+        const end = new Date(start);
+        end.setDate(start.getDate() + 6);
+
+        const monthPairs = new Map();
+        const addPair = (d) => {
+          const y = d.getFullYear();
+          const m = d.getMonth() + 1;
+          monthPairs.set(`${y}-${m}`, { y, m });
+        };
+        addPair(start);
+        addPair(end);
+        addPair(now);
+        const tomorrow = new Date(now);
+        tomorrow.setDate(now.getDate() + 1);
+        addPair(tomorrow);
+
+        const promises = Array.from(monthPairs.values()).map(({ y, m }) =>
+          fetchAladhanMonth(y, m, state.location.lat, state.location.lng, state.methodId)
+        );
+
+        const results = await Promise.all(promises);
+        if (token !== activeSyncToken) return;
+
+        const allSuccess = results.every((r) => r !== null);
+        setSyncStatus(allSuccess ? "online" : "offline");
+        renderScheduleTable();
+        updateLiveClockAndCountdown();
+
+        if (showFeedback) {
+          showToast(
+            allSuccess
+              ? "Berhasil sinkronisasi Online (Aladhan API)"
+              : "API lambat/offline. Menggunakan mesin PrayTimes lokal."
+          );
+        }
+      }
+
+      // =========================================================================
+      // 8. PENCARIAN KOTA ONLINE (NOMINATIM) + GPS & FALLBACK IP GEOLOCATION
+      // =========================================================================
+      async function searchCities(query) {
+        const q = query.trim();
+        if (q.length < 2) {
+          el.searchResults.classList.add("hidden");
+          return;
+        }
+
+        el.searchResults.innerHTML =
+          '<div style="padding:12px;font-size:0.8rem;color:var(--text-muted);text-align:center;">Mencari lokasi...</div>';
+        el.searchResults.classList.remove("hidden");
+
+        if (navigator.onLine) {
+          try {
+            const controller = new AbortController();
+            const tid = setTimeout(() => controller.abort(), 6000);
+            const url = `https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language=id&q=${encodeURIComponent(q)}`;
+            const res = await fetch(url, { signal: controller.signal });
+            clearTimeout(tid);
+            if (res.ok) {
+              const data = await res.json();
+              if (Array.isArray(data) && data.length > 0) {
+                renderSearchResults(
+                  data.map((item) => {
+                    const lat = parseFloat(item.lat);
+                    const lng = parseFloat(item.lon);
+                    const shortName = item.display_name.split(",")[0].trim();
+                    return {
+                      id: "custom-" + lat.toFixed(3) + "-" + lng.toFixed(3),
+                      name: shortName,
+                      subtitle: item.display_name,
+                      lat,
+                      lng,
+                      tz: estimateTimezone(lat, lng)
+                    };
+                  })
+                );
+                return;
+              }
+            }
+          } catch (e) {}
+        }
+
+        const lower = q.toLowerCase();
+        const matches = CITIES.filter((c) => c.name.toLowerCase().includes(lower)).map((c) => ({
+          ...c,
+          subtitle: `Daftar Lokal (UTC+${c.tz})`
+        }));
+
+        if (matches.length === 0) {
+          el.searchResults.innerHTML =
+            '<div style="padding:12px;font-size:0.8rem;color:var(--text-muted);text-align:center;">Kota tidak ditemukan. Coba kata kunci lain.</div>';
+        } else {
+          renderSearchResults(matches);
+        }
+      }
+
+      function renderSearchResults(items) {
+        el.searchResults.innerHTML = "";
+        items.forEach((loc) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "search-result-item";
+          btn.innerHTML =
+            `<span class="search-result-name"></span><span class="search-result-sub"></span>`;
+          btn.querySelector(".search-result-name").textContent = loc.name;
+          btn.querySelector(".search-result-sub").textContent = loc.subtitle || "";
+          btn.addEventListener("click", () => {
+            selectLocation({
+              id: loc.id,
+              name: loc.name,
+              lat: loc.lat,
+              lng: loc.lng,
+              tz: loc.tz
+            });
+            el.searchResults.classList.add("hidden");
+            el.citySearchInput.value = "";
+            showToast("Lokasi diubah ke " + loc.name);
+          });
+          el.searchResults.appendChild(btn);
+        });
+      }
+
+      async function reverseGeocodeName(lat, lng) {
+        if (!navigator.onLine) return "Lokasi GPS Saya";
+        try {
+          const controller = new AbortController();
+          const tid = setTimeout(() => controller.abort(), 5000);
+          const url = `https://nominatim.openstreetmap.org/reverse?format=json&accept-language=id&lat=${lat}&lon=${lng}`;
+          const res = await fetch(url, { signal: controller.signal });
+          clearTimeout(tid);
+          if (!res.ok) return "Lokasi GPS Saya";
+          const data = await res.json();
+          const addr = data.address || {};
+          return (
+            addr.city ||
+            addr.town ||
+            addr.county ||
+            addr.municipality ||
+            addr.village ||
+            addr.state ||
+            "Lokasi GPS Saya"
+          );
+        } catch (e) {
+          return "Lokasi GPS Saya";
+        }
+      }
+
+      // Cadangan deteksi perkiraan lokasi via IP saat GPS ditolak/gagal
+      async function detectLocationByIP() {
+        if (!navigator.onLine) return null;
+
+        // Coba ipwho.is terlebih dahulu
+        try {
+          const c1 = new AbortController();
+          const t1 = setTimeout(() => c1.abort(), 5000);
+          const r1 = await fetch("https://ipwho.is/", { signal: c1.signal });
+          clearTimeout(t1);
+          if (r1.ok) {
+            const d1 = await r1.json();
+            if (d1 && d1.success !== false && typeof d1.latitude === "number" && typeof d1.longitude === "number") {
+              const tzOffset = d1.timezone && typeof d1.timezone.offset === "number"
+                ? Math.round(d1.timezone.offset / 3600)
+                : estimateTimezone(d1.latitude, d1.longitude);
+              return {
+                id: "ip-loc",
+                name: d1.city || d1.region || "Lokasi Jaringan IP",
+                lat: d1.latitude,
+                lng: d1.longitude,
+                tz: tzOffset
+              };
+            }
+          }
+        } catch (e) {}
+
+        // Cadangan kedua: ipapi.co
+        try {
+          const c2 = new AbortController();
+          const t2 = setTimeout(() => c2.abort(), 5000);
+          const r2 = await fetch("https://ipapi.co/json/", { signal: c2.signal });
+          clearTimeout(t2);
+          if (r2.ok) {
+            const d2 = await r2.json();
+            if (d2 && typeof d2.latitude === "number" && typeof d2.longitude === "number") {
+              return {
+                id: "ip-loc",
+                name: d2.city || d2.region || "Lokasi Jaringan IP",
+                lat: d2.latitude,
+                lng: d2.longitude,
+                tz: estimateTimezone(d2.latitude, d2.longitude)
+              };
+            }
+          }
+        } catch (e) {}
+
+        return null;
+      }
+
+      async function handleLocationDetection() {
+        const runIpFallback = async (reason) => {
+          if (navigator.onLine) {
+            showToast(reason + " Mencoba deteksi via jaringan IP...");
+            const ipLoc = await detectLocationByIP();
+            if (ipLoc) {
+              selectLocation(ipLoc);
+              showToast("Perkiraan lokasi via IP: " + ipLoc.name);
+              return;
+            }
+          }
+          showToast("GPS ditolak/tidak tersedia. Pastikan akses via HTTPS & izin lokasi aktif.");
+        };
+
+        if (!navigator.geolocation) {
+          await runIpFallback("GPS tidak didukung.");
+          return;
+        }
+
+        showToast("Mendeteksi lokasi GPS...");
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+            const tz = -new Date().getTimezoneOffset() / 60;
+            const detectedName = await reverseGeocodeName(lat, lng);
+            selectLocation({
+              id: "gps",
+              name: detectedName,
+              lat,
+              lng,
+              tz
+            });
+            showToast("Lokasi GPS diterapkan: " + detectedName);
+          },
+          () => {
+            runIpFallback("GPS tidak tersedia.");
+          },
+          { enableHighAccuracy: false, timeout: 9000 }
+        );
+      }
+
+      // =========================================================================
+      // 9. RENDER UI (METODE, LOKASI, TABEL 7 HARI, COUNTDOWN & PROGRES BAR)
+      // =========================================================================
+      function updateMethodUI() {
+        const cfg = CALC_METHODS[state.methodId] || CALC_METHODS.kemenag;
+        const buttons = el.methodPills.querySelectorAll(".method-pill-btn");
+        buttons.forEach((b) => {
+          b.classList.toggle("active", b.dataset.method === state.methodId);
+        });
+        el.methodParamsText.innerHTML = `<strong>${cfg.name}:</strong> ${cfg.paramsText}`;
+
+        const hasCustomIhtiyat = Object.values(state.userIhtiyat).some((v) => v !== 0);
+        el.ihtiyatDot.classList.toggle("hidden", !hasCustomIhtiyat);
+        el.methodIhtiyatSummary.textContent = hasCustomIhtiyat ? "Ihtiyat manual aktif" : "";
+        el.tableTitleText.textContent = `Jadwal 7 Hari • ${cfg.shortName}`;
+      }
+
+      function addOrUpdateCustomOption(loc) {
+        let opt = el.citySelect.querySelector(`option[value="${CSS.escape(loc.id)}"]`);
+        if (!opt) {
+          opt = document.createElement("option");
+          opt.value = loc.id;
+          el.citySelect.insertBefore(opt, el.citySelect.firstChild);
+        }
+        opt.textContent = `${loc.name} (UTC${loc.tz >= 0 ? "+" : ""}${loc.tz})`;
+      }
+
+      function populateCities() {
+        el.citySelect.innerHTML = "";
+        CITIES.forEach((city) => {
+          const opt = document.createElement("option");
+          opt.value = city.id;
+          opt.textContent = `${city.name} (UTC${city.tz >= 0 ? "+" : ""}${city.tz})`;
+          el.citySelect.appendChild(opt);
+        });
+
+        try {
+          const savedLoc = localStorage.getItem("jadwal_sholat_location");
+          if (savedLoc) {
+            const parsed = JSON.parse(savedLoc);
+            if (parsed && typeof parsed.lat === "number" && typeof parsed.lng === "number") {
+              state.location = parsed;
+              if (!CITIES.some((c) => c.id === parsed.id)) {
+                addOrUpdateCustomOption(parsed);
+              }
+              el.citySelect.value = parsed.id;
+              return;
+            }
+          }
+        } catch (e) {}
+
+        el.citySelect.value = state.location.id;
+      }
+
+      function selectLocation(loc) {
+        state.location = { ...loc };
+        if (!CITIES.some((c) => c.id === loc.id)) {
+          addOrUpdateCustomOption(loc);
+        }
+        el.citySelect.value = loc.id;
+        try { localStorage.setItem("jadwal_sholat_location", JSON.stringify(state.location)); } catch (e) {}
+        renderScheduleTable();
+        updateLiveClockAndCountdown();
+        syncCurrentWeekOnline(false);
+      }
+
+      function getStartOfWeek(baseDate, offsetWeeks) {
+        const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+        const day = d.getDay();
+        const diffToMonday = day === 0 ? -6 : 1 - day;
+        d.setDate(d.getDate() + diffToMonday + offsetWeeks * 7);
+        return d;
+      }
+
+      function isSameDay(a, b) {
+        return (
+          a.getFullYear() === b.getFullYear() &&
+          a.getMonth() === b.getMonth() &&
+          a.getDate() === b.getDate()
+        );
+      }
+
+      function renderScheduleTable() {
+        const now = new Date();
+        const start = getStartOfWeek(now, state.weekOffset);
+        const end = new Date(start);
+        end.setDate(start.getDate() + 6);
+
+        el.headerCityLabel.textContent = state.location.name;
+        el.heroCityName.textContent = state.location.name;
+        const tzSign = state.location.tz >= 0 ? "+" : "";
+        el.coordDisplay.textContent =
+          `Koordinat: ${state.location.lat.toFixed(4)}°, ${state.location.lng.toFixed(4)}° (UTC${tzSign}${state.location.tz})`;
+        el.weekRangeText.textContent =
+          `${start.getDate()} ${BULAN_SHORT[start.getMonth()]} – ${end.getDate()} ${BULAN_SHORT[end.getMonth()]} ${end.getFullYear()}`;
+
+        const cols = [
+          { key: "imsak", sub: true },
+          { key: "subuh", sub: false },
+          { key: "syuruq", sub: true },
+          { key: "dhuha", sub: true },
+          { key: "dzuhur", sub: false },
+          { key: "ashar", sub: false },
+          { key: "maghrib", sub: false },
+          { key: "isya", sub: false }
+        ];
+
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < 7; i++) {
+          const rowDate = new Date(start);
+          rowDate.setDate(start.getDate() + i);
+          const todayRow = isSameDay(rowDate, now);
+          const calc = getDaySchedule(rowDate);
+
+          const tr = document.createElement("tr");
+          if (todayRow) tr.classList.add("is-today");
+
+          const tdDay = document.createElement("td");
+          const dayWrap = document.createElement("div");
+          dayWrap.className = "day-cell";
+
+          const dayTop = document.createElement("div");
+          dayTop.className = "day-top";
+
+          const spanName = document.createElement("span");
+          spanName.className = "day-name";
+          spanName.textContent = HARI_ID[rowDate.getDay()];
+          dayTop.appendChild(spanName);
+
+          if (todayRow) {
+            const badge = document.createElement("span");
+            badge.className = "today-badge";
+            badge.textContent = "Hari Ini";
+            dayTop.appendChild(badge);
+          }
+
+          const spanDate = document.createElement("span");
+          spanDate.className = "day-date";
+          spanDate.textContent = `${rowDate.getDate()} ${BULAN_SHORT[rowDate.getMonth()]} ${rowDate.getFullYear()}`;
+
+          dayWrap.appendChild(dayTop);
+          dayWrap.appendChild(spanDate);
+          tdDay.appendChild(dayWrap);
+          tr.appendChild(tdDay);
+
+          cols.forEach((col) => {
+            const td = document.createElement("td");
+            td.className = "time-cell" + (col.sub ? " sub-time" : "");
+            if (todayRow && state.nextPrayerKey === col.key) {
+              td.classList.add("next-highlight");
+            }
+            td.textContent = calc.formatted[col.key];
+            tr.appendChild(td);
+          });
+
+          frag.appendChild(tr);
+        }
+
+        el.prayerTbody.innerHTML = "";
+        el.prayerTbody.appendChild(frag);
+      }
+
+      const PRAYER_SEQUENCE = [
+        { key: "imsak", label: "Imsak" },
+        { key: "subuh", label: "Subuh" },
+        { key: "syuruq", label: "Syuruq" },
+        { key: "dhuha", label: "Dhuha" },
+        { key: "dzuhur", label: "Dzuhur" },
+        { key: "ashar", label: "Ashar" },
+        { key: "maghrib", label: "Maghrib" },
+        { key: "isya", label: "Isya" }
+      ];
+
+      function updateLiveClockAndCountdown() {
+        const now = new Date();
+        el.liveClock.textContent =
+          String(now.getHours()).padStart(2, "0") + ":" +
+          String(now.getMinutes()).padStart(2, "0") + ":" +
+          String(now.getSeconds()).padStart(2, "0");
+
+        const todayCalc = getDaySchedule(now);
+        el.todayMasehi.textContent = formatMasehiLengkap(now);
+        el.todayHijri.textContent = todayCalc.hijriFromApi || getHijriDateString(now);
+
+        const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+        let nextObj = null;
+        let prevLabel = "";
+        let prevSec = 0;
+        let targetSec = 0;
+
+        for (let i = 0; i < PRAYER_SEQUENCE.length; i++) {
+          const item = PRAYER_SEQUENCE[i];
+          const sec = todayCalc.minutes[item.key] * 60;
+          if (sec > nowSec) {
+            nextObj = {
+              key: item.key,
+              label: item.label,
+              timeStr: todayCalc.formatted[item.key]
+            };
+            targetSec = sec;
+
+            if (i === 0) {
+              const yesterday = new Date(now);
+              yesterday.setDate(now.getDate() - 1);
+              const yCalc = getDaySchedule(yesterday);
+              prevLabel = "Isya (Kemarin)";
+              prevSec = yCalc.minutes.isya * 60 - 86400;
+            } else {
+              const prevItem = PRAYER_SEQUENCE[i - 1];
+              prevLabel = prevItem.label;
+              prevSec = todayCalc.minutes[prevItem.key] * 60;
+            }
+            break;
+          }
+        }
+
+        if (!nextObj) {
+          const tomorrow = new Date(now);
+          tomorrow.setDate(now.getDate() + 1);
+          const tCalc = getDaySchedule(tomorrow);
+          nextObj = {
+            key: null,
+            label: "Imsak (Besok)",
+            timeStr: tCalc.formatted.imsak
+          };
+          prevLabel = "Isya";
+          prevSec = todayCalc.minutes.isya * 60;
+          targetSec = 86400 + tCalc.minutes.imsak * 60;
+        }
+
+        const diffSec = Math.max(0, targetSec - nowSec);
+        const totalSpan = Math.max(1, targetSec - prevSec);
+        const elapsed = Math.max(0, Math.min(totalSpan, nowSec - prevSec));
+        const pct = Math.round((elapsed / totalSpan) * 100);
+
+        el.nextPrayerName.textContent = nextObj.label;
+        el.nextPrayerTime.textContent = nextObj.timeStr;
+        el.nextPrayerCountdown.textContent =
+          String(Math.floor(diffSec / 3600)).padStart(2, "0") + ":" +
+          String(Math.floor((diffSec % 3600) / 60)).padStart(2, "0") + ":" +
+          String(diffSec % 60).padStart(2, "0");
+
+        el.progressFromLabel.textContent = `${prevLabel} → ${nextObj.label}`;
+        el.progressPercent.textContent = `${pct}%`;
+        el.progressFill.style.width = `${pct}%`;
+
+        if (state.nextPrayerKey !== nextObj.key) {
+          state.nextPrayerKey = nextObj.key;
+          renderScheduleTable();
+        }
+      }
+
+      // =========================================================================
+      // 10. MODAL PENGATURAN IHTIYAT
+      // =========================================================================
+      const IHTIYAT_FIELDS = [
+        { key: "subuh", label: "Subuh (& Imsak)" },
+        { key: "syuruq", label: "Syuruq (& Dhuha)" },
+        { key: "dzuhur", label: "Dzuhur" },
+        { key: "ashar", label: "Ashar" },
+        { key: "maghrib", label: "Maghrib" },
+        { key: "isya", label: "Isya" }
+      ];
+
+      let tempIhtiyat = { ...DEFAULT_IHTIYAT };
+
+      function renderIhtiyatModal() {
+        el.ihtiyatGrid.innerHTML = "";
+        IHTIYAT_FIELDS.forEach((f) => {
+          const val = tempIhtiyat[f.key] || 0;
+          const div = document.createElement("div");
+          div.className = "ihtiyat-item";
+          div.innerHTML = `
+            <label>${f.label}</label>
+            <div class="stepper">
+              <button type="button" class="stepper-btn" data-key="${f.key}" data-delta="-1">&minus;</button>
+              <span class="stepper-val" id="iht-val-${f.key}">${val > 0 ? "+" + val : val} m</span>
+              <button type="button" class="stepper-btn" data-key="${f.key}" data-delta="1">+</button>
+            </div>
+          `;
+          el.ihtiyatGrid.appendChild(div);
+        });
+
+        el.ihtiyatGrid.querySelectorAll(".stepper-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const k = btn.dataset.key;
+            const d = parseInt(btn.dataset.delta, 10);
+            const nextVal = Math.max(-15, Math.min(15, (tempIhtiyat[k] || 0) + d));
+            tempIhtiyat[k] = nextVal;
+            const span = document.getElementById("iht-val-" + k);
+            if (span) span.textContent = (nextVal > 0 ? "+" + nextVal : nextVal) + " m";
+          });
+        });
+      }
+
+      function loadSavedPreferences() {
+        try {
+          const m = localStorage.getItem("jadwal_sholat_method");
+          if (m && CALC_METHODS[m]) state.methodId = m;
+        } catch (e) {}
+
+        try {
+          const iht = localStorage.getItem("jadwal_sholat_ihtiyat");
+          if (iht) {
+            const parsed = JSON.parse(iht);
+            state.userIhtiyat = { ...DEFAULT_IHTIYAT, ...parsed };
+          }
+        } catch (e) {}
+      }
+
+      // =========================================================================
+      // 11. DOWNLOAD INDEX.HTML TERKUNCI OTOMATIS UNTUK HP INI
+      // =========================================================================
+      function downloadLockedHtml() {
+        try {
+          const customPin = (el.exportPinInput.value || "").trim().replace(/["\\]/g, "");
+          const docClone = document.documentElement.cloneNode(true);
+
+          const hideIds = ["#app-root", "#blocked-screen", "#pin-overlay", "#security-modal", "#ihtiyat-modal", "#search-results"];
+          hideIds.forEach((sel) => {
+            const node = docClone.querySelector(sel);
+            if (node) node.classList.add("hidden");
+          });
+
+          const cloneTbody = docClone.querySelector("#prayer-tbody");
+          if (cloneTbody) cloneTbody.innerHTML = "";
+          const cloneToast = docClone.querySelector("#toast");
+          if (cloneToast) cloneToast.classList.remove("show");
+
+          let fullHtml = "<!DOCTYPE html>\n" + docClone.outerHTML;
+
+          const idStart = "/*__LOCK_" + "ID_START__*/";
+          const idEnd = "/*__LOCK_" + "ID_END__*/";
+          const pinStart = "/*__LOCK_" + "PIN_START__*/";
+          const pinEnd = "/*__LOCK_" + "PIN_END__*/";
+
+          const escapeReg = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          const idRegex = new RegExp(escapeReg(idStart) + "[\\s\\S]*?" + escapeReg(idEnd));
+          const pinRegex = new RegExp(escapeReg(pinStart) + "[\\s\\S]*?" + escapeReg(pinEnd));
+
+          if (!idRegex.test(fullHtml)) {
+            showToast("Gagal menyisipkan Device ID ke file HTML.");
+            return;
+          }
+
+          fullHtml = fullHtml.replace(
+            idRegex,
+            idStart + 'const ALLOWED_DEVICE_ID = "' + CURRENT_DEVICE_ID + '";' + idEnd
+          );
+          fullHtml = fullHtml.replace(
+            pinRegex,
+            pinStart + 'const ACCESS_PIN = "' + customPin + '";' + pinEnd
+          );
+
+          const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "index.html";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+          showToast("index.html terkunci untuk " + CURRENT_DEVICE_ID + " berhasil diunduh!");
+        } catch (err) {
+          showToast("Terjadi kesalahan saat membuat file terkunci.");
+        }
+      }
+
+      function updateSecurityModalUI() {
+        const isLocked = ALLOWED_DEVICE_ID.trim() !== "";
+        el.modalDeviceId.textContent = CURRENT_DEVICE_ID;
+        el.exportPinInput.value = ACCESS_PIN;
+
+        if (isLocked) {
+          el.lockStatusDot.className = "status-dot locked";
+          el.modalLockBanner.className = "lock-status-banner is-locked";
+          el.modalLockBanner.textContent =
+            "Status: Terkunci aktif khusus untuk perangkat ini (" + ALLOWED_DEVICE_ID + ").";
+        } else {
+          el.lockStatusDot.className = "status-dot unlocked";
+          el.modalLockBanner.className = "lock-status-banner is-unlocked";
+          el.modalLockBanner.textContent =
+            "Status: Belum dikunci. Unduh versi terkunci di bawah agar hanya bisa dibuka di HP ini.";
+        }
+      }
+
+      // =========================================================================
+      // 12. EVENT LISTENERS & INISIALISASI
+      // =========================================================================
+      function bindEvents() {
+        // Tombol Fullscreen
+        el.btnFullscreen.addEventListener("click", toggleFullscreen);
+        const onFsChange = () => {
+          updateFullscreenUI();
+          showToast(isFullscreenActive() ? "Mode layar penuh aktif" : "Keluar dari layar penuh");
+        };
+        document.addEventListener("fullscreenchange", onFsChange);
+        document.addEventListener("webkitfullscreenchange", onFsChange);
+
+        // Toggle Dark/Light Mode
+        el.btnTheme.addEventListener("click", () => {
+          const isDark = document.documentElement.classList.contains("dark");
+          applyTheme(isDark ? "light" : "dark");
+        });
+
+        // Pilih Metode Hisab
+        el.methodPills.querySelectorAll(".method-pill-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const m = btn.dataset.method;
+            if (!CALC_METHODS[m] || m === state.methodId) return;
+            state.methodId = m;
+            try { localStorage.setItem("jadwal_sholat_method", m); } catch (e) {}
+            updateMethodUI();
+            renderScheduleTable();
+            updateLiveClockAndCountdown();
+            syncCurrentWeekOnline(false);
+            showToast("Metode diubah ke " + CALC_METHODS[m].name);
+          });
+        });
+
+        // Tombol Sync Ulang Manual
+        el.btnForceSync.addEventListener("click", () => {
+          apiMonthCache.clear();
+          syncCurrentWeekOnline(true);
+        });
+
+        // Pencarian Kota Online
+        el.btnSearchCity.addEventListener("click", () => searchCities(el.citySearchInput.value));
+        el.citySearchInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            searchCities(el.citySearchInput.value);
+          }
+        });
+        document.addEventListener("click", (e) => {
+          if (!el.searchResults.contains(e.target) && e.target !== el.citySearchInput && e.target !== el.btnSearchCity) {
+            el.searchResults.classList.add("hidden");
+          }
+        });
+
+        // Dropdown Kota Cepat
+        el.citySelect.addEventListener("change", () => {
+          const val = el.citySelect.value;
+          const found = CITIES.find((c) => c.id === val);
+          if (found) {
+            selectLocation(found);
+            showToast("Lokasi diubah ke " + found.name);
+          }
+        });
+
+        // Tombol GPS + IP Fallback
+        el.btnGps.addEventListener("click", handleLocationDetection);
+
+        // Navigasi Minggu
+        el.btnPrevWeek.addEventListener("click", () => {
+          state.weekOffset -= 1;
+          renderScheduleTable();
+          syncCurrentWeekOnline(false);
+        });
+        el.btnThisWeek.addEventListener("click", () => {
+          state.weekOffset = 0;
+          renderScheduleTable();
+          syncCurrentWeekOnline(false);
+        });
+        el.btnNextWeek.addEventListener("click", () => {
+          state.weekOffset += 1;
+          renderScheduleTable();
+          syncCurrentWeekOnline(false);
+        });
+
+        // Modal Ihtiyat
+        el.btnIhtiyat.addEventListener("click", () => {
+          tempIhtiyat = { ...state.userIhtiyat };
+          renderIhtiyatModal();
+          el.ihtiyatModal.classList.remove("hidden");
+        });
+        el.btnCloseIhtiyat.addEventListener("click", () => el.ihtiyatModal.classList.add("hidden"));
+        el.ihtiyatModal.addEventListener("click", (e) => {
+          if (e.target === el.ihtiyatModal) el.ihtiyatModal.classList.add("hidden");
+        });
+        el.btnResetIhtiyat.addEventListener("click", () => {
+          tempIhtiyat = { ...DEFAULT_IHTIYAT };
+          renderIhtiyatModal();
+        });
+        el.btnSaveIhtiyat.addEventListener("click", () => {
+          state.userIhtiyat = { ...tempIhtiyat };
+          try { localStorage.setItem("jadwal_sholat_ihtiyat", JSON.stringify(state.userIhtiyat)); } catch (e) {}
+          el.ihtiyatModal.classList.add("hidden");
+          updateMethodUI();
+          renderScheduleTable();
+          updateLiveClockAndCountdown();
+          showToast("Penyesuaian ihtiyat disimpan.");
+        });
+
+        // Modal Keamanan
+        el.btnSecurity.addEventListener("click", () => {
+          updateSecurityModalUI();
+          el.securityModal.classList.remove("hidden");
+        });
+        el.btnCloseModal.addEventListener("click", () => el.securityModal.classList.add("hidden"));
+        el.securityModal.addEventListener("click", (e) => {
+          if (e.target === el.securityModal) el.securityModal.classList.add("hidden");
+        });
+        el.btnCopyDeviceId.addEventListener("click", () => copyTextToClipboard(CURRENT_DEVICE_ID));
+        el.btnDownloadLocked.addEventListener("click", downloadLockedHtml);
+
+        // Deteksi perubahan status internet
+        window.addEventListener("online", () => syncCurrentWeekOnline(true));
+        window.addEventListener("offline", () => {
+          setSyncStatus("offline");
+          showToast("Koneksi terputus. Beralih ke Offline Engine.");
+        });
+      }
+
+      function startApp() {
+        el.appRoot.classList.remove("hidden");
+        loadSavedPreferences();
+        updateSecurityModalUI();
+        updateFullscreenUI();
+        populateCities();
+        updateMethodUI();
+        bindEvents();
+        updateLiveClockAndCountdown();
+        renderScheduleTable();
+        syncCurrentWeekOnline(false);
+        setInterval(updateLiveClockAndCountdown, 1000);
+      }
+
+      function init() {
+        initTheme();
+        const allowed = ALLOWED_DEVICE_ID.trim().toUpperCase();
+
+        if (allowed !== "" && allowed !== CURRENT_DEVICE_ID) {
+          el.blockedDeviceId.textContent = CURRENT_DEVICE_ID;
+          el.blockedScreen.classList.remove("hidden");
+          el.btnCopyBlockedId.addEventListener("click", () => copyTextToClipboard(CURRENT_DEVICE_ID));
+          return;
+        }
+
+        if (allowed !== "" && ACCESS_PIN.trim() !== "") {
+          el.pinOverlay.classList.remove("hidden");
+          setTimeout(() => el.pinInput.focus(), 100);
+          el.pinForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (el.pinInput.value.trim() === ACCESS_PIN.trim()) {
+              el.pinOverlay.classList.add("hidden");
+              startApp();
+            } else {
+              el.pinError.classList.remove("hidden");
+              el.pinInput.value = "";
+              el.pinInput.focus();
+            }
+          });
+          return;
+        }
+
+        startApp();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

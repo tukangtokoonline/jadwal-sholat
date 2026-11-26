@@ -1,0 +1,26 @@
+{
+  "name": "Jadwal Sholat 7 Hari",
+  "short_name": "Jadwal Sholat",
+  "description": "Web App Jadwal Sholat 7 Hari Penuh (Kemenag RI, Muhammadiyah, Ummul Qura, Al-Azhar) Online & Offline Hybrid",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#065f46",
+  "theme_color": "#065f46",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "https://images.unsplash.com/photo-1564769625905-50e93615e769?fit=crop&w=192&h=192&fm=png&q=80",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://images.unsplash.com/photo-1564769625905-50e93615e769?fit=crop&w=512&h=512&fm=png&q=80",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
